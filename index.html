@@ -1,0 +1,1697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sprouts! Digital Math Lab</title>
+    <!-- Tailwind CSS for modern responsive styles -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Inter Font and FontAwesome Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+        /* Custom scrollbar for webkit */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        /* Screen-only transitions and animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fadeIn {
+            animation: fadeIn 0.35s ease-out forwards;
+        }
+
+        /* Print Media Styles: Hides non-essential UI and builds a sequential page layout */
+        @media print {
+            body {
+                background-color: #ffffff !important;
+                color: #0f172a !important;
+            }
+            /* Hide entire interactive app layout on paper */
+            header, nav, footer, .no-print, button, select, input, textarea, .tab-btn {
+                display: none !important;
+            }
+            /* Reveal the dedicated print-only container */
+            #print-report-layout {
+                display: block !important;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col overflow-x-hidden text-slate-800">
+
+    <!-- Header/Navigation Bar (Hidden during Print) -->
+    <header class="bg-gradient-to-r from-emerald-600 to-teal-700 text-white shadow-md py-4 px-6 sticky top-0 z-50 no-print">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="bg-white/20 p-2 rounded-xl backdrop-blur-sm">
+                    <i class="fa-solid fa-seedling text-2xl text-emerald-200 animate-pulse"></i>
+                </div>
+                <div>
+                    <h1 class="text-2xl font-black tracking-tight flex items-center gap-2">
+                        SPROUTS! <span class="text-xs bg-emerald-500/30 text-emerald-100 border border-emerald-400/30 px-2 py-0.5 rounded-full font-semibold uppercase tracking-widest">Digital Math Lab</span>
+                    </h1>
+                    <p class="text-xs text-emerald-100/80">Play the game, discover the algebraic patterns, complete the lab report!</p>
+                </div>
+            </div>
+            <!-- Tab Controls -->
+            <nav class="flex bg-teal-900/40 p-1.5 rounded-xl border border-teal-500/20 w-full sm:w-auto overflow-x-auto gap-1">
+                <button onclick="switchTab('game-tab')" id="btn-game-tab" class="tab-btn active px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-200 bg-white text-emerald-800 shadow-sm flex items-center justify-center gap-2 shrink-0">
+                    <i class="fa-solid fa-gamepad"></i> Game Board
+                </button>
+                <button onclick="switchTab('data-tab')" id="btn-data-tab" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-200 text-teal-100 hover:bg-white/10 flex items-center justify-center gap-2 shrink-0">
+                    <i class="fa-solid fa-table"></i> Data & Graph
+                </button>
+                <button onclick="switchTab('analysis-tab')" id="btn-analysis-tab" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-200 text-teal-100 hover:bg-white/10 flex items-center justify-center gap-2 shrink-0">
+                    <i class="fa-solid fa-file-signature"></i> Analysis Report
+                </button>
+                <button onclick="switchTab('rules-tab')" id="btn-rules-tab" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-200 text-teal-100 hover:bg-white/10 flex items-center justify-center gap-2 shrink-0">
+                    <i class="fa-solid fa-book-open"></i> How To Play
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content Area (Hidden during Print) -->
+    <main class="flex-grow max-w-7xl mx-auto w-full p-4 md:p-6 lg:p-8 no-print">
+
+        <!-- GAME PLAY TAB -->
+        <div id="game-tab" class="tab-content block space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Canvas Sidebar & Controls -->
+                <div class="lg:col-span-4 flex flex-col gap-5">
+                    <!-- Student Identity Card -->
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 space-y-4">
+                        <h2 class="text-sm font-bold text-slate-400 uppercase tracking-wider flex items-center gap-2">
+                            <i class="fa-solid fa-id-card text-emerald-600"></i> Student Credentials
+                        </h2>
+                        <div class="space-y-3">
+                            <div>
+                                <label class="text-[10px] font-bold text-slate-500 uppercase">Student Full Name</label>
+                                <input type="text" id="student-name-input" oninput="saveData()" placeholder="Enter your name" class="w-full bg-slate-50 border border-slate-200 rounded-lg py-1.5 px-3 text-sm focus:bg-white focus:border-emerald-500 outline-none transition font-medium">
+                            </div>
+                            <div>
+                                <label class="text-[10px] font-bold text-slate-500 uppercase">Class / Period</label>
+                                <input type="text" id="student-class-input" oninput="saveData()" placeholder="E.g., Grade 9 Academic, Period 3" class="w-full bg-slate-50 border border-slate-200 rounded-lg py-1.5 px-3 text-sm focus:bg-white focus:border-emerald-500 outline-none transition font-medium">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Controls Card -->
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 space-y-5">
+                        <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2 border-b border-slate-100 pb-3">
+                            <i class="fa-solid fa-sliders text-emerald-600"></i> Setup New Game
+                        </h2>
+                        
+                        <!-- Starting Dots Selection (Expanded to 10 Dots) -->
+                        <div class="space-y-2">
+                            <label class="text-xs font-bold text-slate-500 uppercase tracking-wider block">Starting Dots (n)</label>
+                            <div class="grid grid-cols-5 gap-1.5">
+                                <button onclick="setStartingDots(1)" class="dot-select-btn px-3 py-2 rounded-xl text-sm font-bold border transition-all duration-200 border-emerald-600 bg-emerald-50 text-emerald-700 shadow-sm" data-dots="1">1</button>
+                                <button onclick="setStartingDots(2)" class="dot-select-btn px-3 py-2 rounded-xl text-sm font-bold border transition-all duration-200 border-slate-200 hover:border-slate-300 text-slate-700 bg-white" data-dots="2">2</button>
+                                <button onclick="setStartingDots(3)" class="dot-select-btn px-3 py-2 rounded-xl text-sm font-bold border transition-all duration-200 border-slate-200 hover:border-slate-300 text-slate-700 bg-white" data-dots="3">3</button>
+                                <button onclick="setStartingDots(4)" class="dot-select-btn px-3 py-2 rounded-xl text-sm font-bold border transition-all duration-200 border-slate-200 hover:border-slate-300 text-slate-700 bg-white" data-dots="4">4</button>
+                                <button onclick="setStartingDots(5)" class="dot-select-btn px-3 py-2 rounded-xl text-sm font-bold border transition-all duration-200 border-slate-200 hover:border-slate-300 text-slate-700 bg-white" data-dots="5">5</button>
+                                <button onclick="setStartingDots(6)" class="dot-select-btn px-3 py-2 rounded-xl text-sm font-bold border transition-all duration-200 border-slate-200 hover:border-slate-300 text-slate-700 bg-white" data-dots="6">6</button>
+                                <button onclick="setStartingDots(7)" class="dot-select-btn px-3 py-2 rounded-xl text-sm font-bold border transition-all duration-200 border-slate-200 hover:border-slate-300 text-slate-700 bg-white" data-dots="7">7</button>
+                                <button onclick="setStartingDots(8)" class="dot-select-btn px-3 py-2 rounded-xl text-sm font-bold border transition-all duration-200 border-slate-200 hover:border-slate-300 text-slate-700 bg-white" data-dots="8">8</button>
+                                <button onclick="setStartingDots(9)" class="dot-select-btn px-3 py-2 rounded-xl text-sm font-bold border transition-all duration-200 border-slate-200 hover:border-slate-300 text-slate-700 bg-white" data-dots="9">9</button>
+                                <button onclick="setStartingDots(10)" class="dot-select-btn px-3 py-2 rounded-xl text-sm font-bold border transition-all duration-200 border-slate-200 hover:border-slate-300 text-slate-700 bg-white" data-dots="10">10</button>
+                            </div>
+                        </div>
+
+                        <!-- Game Utilities -->
+                        <div class="grid grid-cols-2 gap-3 border-t border-slate-100 pt-4">
+                            <button onclick="resetGame()" class="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 transition-all active:scale-95">
+                                <i class="fa-solid fa-arrow-rotate-left"></i> Reset Board
+                            </button>
+                            <button onclick="undoMove()" class="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 transition-all active:scale-95">
+                                <i class="fa-solid fa-rotate-left"></i> Undo Move
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Turn Indicator & Match Info -->
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 space-y-4">
+                        <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2 border-b border-slate-100 pb-3">
+                            <i class="fa-solid fa-gamepad text-indigo-600"></i> Match Status
+                        </h2>
+
+                        <!-- Player Cards -->
+                        <div class="grid grid-cols-2 gap-3">
+                            <!-- Player 1 -->
+                            <div id="player1-card" class="rounded-xl border-2 border-orange-500 bg-orange-50/50 p-3 text-center transition-all duration-300">
+                                <div class="text-xs font-bold text-orange-600 tracking-wide uppercase">Player 1</div>
+                                <div class="text-lg font-extrabold text-orange-900 mt-0.5">Orange</div>
+                                <div class="mt-2 inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-orange-200/60 text-[10px] font-bold text-orange-800">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-orange-600 animate-pulse"></span> Active Turn
+                                </div>
+                            </div>
+                            <!-- Player 2 -->
+                            <div id="player2-card" class="rounded-xl border border-slate-200 bg-white p-3 text-center transition-all duration-300">
+                                <div class="text-xs font-bold text-slate-400 tracking-wide uppercase">Player 2</div>
+                                <div class="text-lg font-extrabold text-blue-900 mt-0.5">Blue</div>
+                                <div class="mt-2 inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-slate-100 text-[10px] font-bold text-slate-500">
+                                    Waiting
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Stats Help Banner -->
+                        <div class="bg-amber-50 rounded-xl border border-amber-200/70 p-3 text-xs text-amber-900 leading-relaxed flex gap-2.5">
+                            <i class="fa-solid fa-circle-info text-base text-amber-600 shrink-0 mt-0.5"></i>
+                            <div>
+                                <strong class="font-bold block mb-0.5">How to play on screen:</strong>
+                                Drag from one dot to another (or loop back to the same dot). No crossings, and maximum of 3 connections per dot!
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- The Canvas Workspace -->
+                <div class="lg:col-span-8 flex flex-col">
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4 flex flex-col flex-grow relative overflow-hidden min-h-[450px] md:min-h-[550px]">
+                        <!-- Game Dashboard Header -->
+                        <div class="flex items-center justify-between mb-3 border-b border-slate-100 pb-3">
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs font-extrabold text-slate-500 bg-slate-100 border border-slate-200/60 px-2.5 py-1 rounded-lg">
+                                    Moves Done: <span id="move-count-indicator">0</span>
+                                </span>
+                            </div>
+                            <div id="canvas-feedback" class="text-xs font-semibold text-slate-500 bg-slate-50 border border-slate-100 px-3 py-1 rounded-lg">
+                                Drag between dots to play!
+                            </div>
+                        </div>
+
+                        <!-- Main Playable Canvas Container -->
+                        <div class="relative flex-grow rounded-xl border border-dashed border-slate-200 bg-slate-50/50 cursor-crosshair overflow-hidden flex flex-col">
+                            <!-- Background Graph Paper Grid Overlay -->
+                            <div class="absolute inset-0 pointer-events-none opacity-[0.03]" style="background-image: linear-gradient(#000 1px, transparent 1px), linear-gradient(90deg, #000 1px, transparent 1px); background-size: 20px 20px;"></div>
+                            
+                            <canvas id="sprouts-canvas" class="absolute inset-0 w-full h-full block z-0"></canvas>
+
+                            <!-- Non-blocking Floating Victory Banner (Shown after inspection) -->
+                            <div id="victory-floating-banner" class="hidden absolute bottom-4 left-4 right-4 bg-emerald-600 text-white py-3 px-4 rounded-xl shadow-xl flex items-center justify-between gap-4 z-20 animate-fadeIn">
+                                <div class="flex items-center gap-2.5">
+                                    <div class="bg-emerald-500 text-white p-2 rounded-lg text-lg flex items-center justify-center shadow-md animate-bounce">
+                                        <i class="fa-solid fa-trophy text-amber-300"></i>
+                                    </div>
+                                    <div>
+                                        <span class="font-black text-sm block" id="victory-banner-text">Orange Player Wins!</span>
+                                        <span class="text-[10px] text-emerald-100 block font-medium">Click Show Summary to record scores or play again.</span>
+                                    </div>
+                                </div>
+                                <div class="flex gap-2">
+                                    <button onclick="restoreWinnerOverlay()" class="bg-white/20 hover:bg-white/35 active:scale-95 text-white font-bold text-xs px-3.5 py-2 rounded-lg transition-all flex items-center gap-1">
+                                        <i class="fa-solid fa-expand"></i> Show Summary
+                                    </button>
+                                    <button onclick="resetGame()" class="bg-emerald-800 hover:bg-emerald-950 active:scale-95 text-white font-bold text-xs px-3.5 py-2 rounded-lg transition-all flex items-center gap-1">
+                                        <i class="fa-solid fa-arrow-rotate-right"></i> Reset
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Overlay Congratulations for Winners (Full screen modal that can be minimized) -->
+                        <div id="winner-overlay" class="hidden absolute inset-0 bg-slate-900/95 backdrop-blur-md flex flex-col items-center justify-center text-center p-6 z-10 transition-all duration-300">
+                            <div class="bg-emerald-500 text-white w-16 h-16 rounded-2xl flex items-center justify-center text-3xl shadow-lg mb-4 animate-bounce">
+                                <i class="fa-solid fa-trophy text-amber-200"></i>
+                            </div>
+                            <h3 class="text-2xl font-black text-white" id="winner-title">Orange Wins!</h3>
+                            <p class="text-slate-300 text-sm max-w-sm mt-2">No more moves are possible for the opponent. Play again or record your score in the Data Lab!</p>
+                            <div class="mt-6 flex flex-col sm:flex-row gap-3">
+                                <button onclick="minimizeWinnerOverlay()" class="px-5 py-2.5 rounded-xl bg-slate-700 text-slate-100 font-bold text-sm hover:bg-slate-600 transition-all shadow-md active:scale-95 flex items-center justify-center gap-1.5">
+                                    <i class="fa-solid fa-eye"></i> 👁️ Inspect Final Board
+                                </button>
+                                <button onclick="resetGame()" class="px-5 py-2.5 rounded-xl bg-emerald-600 text-white font-bold text-sm hover:bg-emerald-500 transition-all shadow-md active:scale-95 flex items-center justify-center gap-1.5">
+                                    <i class="fa-solid fa-rotate-left"></i> Play Again
+                                </button>
+                                <button onclick="switchTab('data-tab')" class="px-5 py-2.5 rounded-xl bg-slate-800 text-slate-200 border border-slate-700 font-bold text-sm hover:bg-slate-700 transition-all active:scale-95 flex items-center justify-center gap-1.5">
+                                    <i class="fa-solid fa-table"></i> Record Result
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- DATA & GRAPH TAB -->
+        <div id="data-tab" class="tab-content hidden space-y-6 animate-fadeIn">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Editable Table Card -->
+                <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 space-y-4">
+                    <div class="border-b border-slate-100 pb-3">
+                        <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                            <i class="fa-solid fa-table-list text-emerald-600"></i> Sprouts Data Sheet
+                        </h2>
+                        <p class="text-xs text-slate-500 mt-1">Play the game with different dot counts, count the possibilities, and record your findings here. Your inputs will plot instantly!</p>
+                    </div>
+
+                    <div class="overflow-x-auto rounded-xl border border-slate-200">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 text-slate-500 uppercase text-[10px] tracking-wider font-extrabold border-b border-slate-200">
+                                    <th class="p-3 w-16 text-center">Dots (n)</th>
+                                    <th class="p-3">Starting Moves</th>
+                                    <th class="p-3">Max Moves to Win</th>
+                                    <th class="p-3">Winning Player</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100 text-sm">
+                                <!-- Row 1 -->
+                                <tr class="hover:bg-slate-50/50">
+                                    <td class="p-3 text-center font-bold bg-slate-50/30 text-slate-700">1</td>
+                                    <td class="p-2">
+                                        <div class="relative flex items-center">
+                                            <input type="number" id="t-sm-1" oninput="validateCell('sm', 1, 1)" class="w-full bg-white border border-slate-200 rounded-lg py-1 px-2 text-sm focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition outline-none font-semibold">
+                                            <i id="check-sm-1" class="hidden absolute right-2 fa-solid fa-circle-check text-emerald-500 text-sm"></i>
+                                        </div>
+                                    </td>
+                                    <td class="p-2">
+                                        <div class="relative flex items-center">
+                                            <input type="number" id="t-mw-1" oninput="validateCell('mw', 1, 2)" class="w-full bg-white border border-slate-200 rounded-lg py-1 px-2 text-sm focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition outline-none font-semibold">
+                                            <i id="check-mw-1" class="hidden absolute right-2 fa-solid fa-circle-check text-emerald-500 text-sm"></i>
+                                        </div>
+                                    </td>
+                                    <td class="p-2">
+                                        <select id="t-wp-1" onchange="saveData()" class="w-full bg-white border border-slate-200 rounded-lg py-1 px-2 text-xs focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 outline-none font-medium">
+                                            <option value="">Choose...</option>
+                                            <option value="p1">Player 1 (Orange)</option>
+                                            <option value="p2">Player 2 (Blue)</option>
+                                        </select>
+                                    </td>
+                                </tr>
+                                <!-- Row 2 -->
+                                <tr class="hover:bg-slate-50/50">
+                                    <td class="p-3 text-center font-bold bg-slate-50/30 text-slate-700">2</td>
+                                    <td class="p-2">
+                                        <div class="relative flex items-center">
+                                            <input type="number" id="t-sm-2" oninput="validateCell('sm', 2, 3)" class="w-full bg-white border border-slate-200 rounded-lg py-1 px-2 text-sm focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition outline-none font-semibold">
+                                            <i id="check-sm-2" class="hidden absolute right-2 fa-solid fa-circle-check text-emerald-500 text-sm"></i>
+                                        </div>
+                                    </td>
+                                    <td class="p-2">
+                                        <div class="relative flex items-center">
+                                            <input type="number" id="t-mw-2" oninput="validateCell('mw', 2, 5)" class="w-full bg-white border border-slate-200 rounded-lg py-1 px-2 text-sm focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition outline-none font-semibold">
+                                            <i id="check-mw-2" class="hidden absolute right-2 fa-solid fa-circle-check text-emerald-500 text-sm"></i>
+                                        </div>
+                                    </td>
+                                    <td class="p-2">
+                                        <select id="t-wp-2" onchange="saveData()" class="w-full bg-white border border-slate-200 rounded-lg py-1 px-2 text-xs focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 outline-none font-medium">
+                                            <option value="">Choose...</option>
+                                            <option value="p1">Player 1 (Orange)</option>
+                                            <option value="p2">Player 2 (Blue)</option>
+                                        </select>
+                                    </td>
+                                </tr>
+                                <!-- Row 3 -->
+                                <tr class="hover:bg-slate-50/50">
+                                    <td class="p-3 text-center font-bold bg-slate-50/30 text-slate-700">3</td>
+                                    <td class="p-2">
+                                        <div class="relative flex items-center">
+                                            <input type="number" id="t-sm-3" oninput="validateCell('sm', 3, 6)" class="w-full bg-white border border-slate-200 rounded-lg py-1 px-2 text-sm focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition outline-none font-semibold">
+                                            <i id="check-sm-3" class="hidden absolute right-2 fa-solid fa-circle-check text-emerald-500 text-sm"></i>
+                                        </div>
+                                    </td>
+                                    <td class="p-2">
+                                        <div class="relative flex items-center">
+                                            <input type="number" id="t-mw-3" oninput="validateCell('mw', 3, 8)" class="w-full bg-white border border-slate-200 rounded-lg py-1 px-2 text-sm focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition outline-none font-semibold">
+                                            <i id="check-mw-3" class="hidden absolute right-2 fa-solid fa-circle-check text-emerald-500 text-sm"></i>
+                                        </div>
+                                    </td>
+                                    <td class="p-2">
+                                        <select id="t-wp-3" onchange="saveData()" class="w-full bg-white border border-slate-200 rounded-lg py-1 px-2 text-xs focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 outline-none font-medium">
+                                            <option value="">Choose...</option>
+                                            <option value="p1">Player 1 (Orange)</option>
+                                            <option value="p2">Player 2 (Blue)</option>
+                                        </select>
+                                    </td>
+                                </tr>
+                                <!-- Row 4 -->
+                                <tr class="hover:bg-slate-50/50">
+                                    <td class="p-3 text-center font-bold bg-slate-50/30 text-slate-700">4</td>
+                                    <td class="p-2">
+                                        <div class="relative flex items-center">
+                                            <input type="number" id="t-sm-4" oninput="validateCell('sm', 4, 10)" class="w-full bg-white border border-slate-200 rounded-lg py-1 px-2 text-sm focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition outline-none font-semibold">
+                                            <i id="check-sm-4" class="hidden absolute right-2 fa-solid fa-circle-check text-emerald-500 text-sm"></i>
+                                        </div>
+                                    </td>
+                                    <td class="p-2">
+                                        <div class="relative flex items-center">
+                                            <input type="number" id="t-mw-4" oninput="validateCell('mw', 4, 11)" class="w-full bg-white border border-slate-200 rounded-lg py-1 px-2 text-sm focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition outline-none font-semibold">
+                                            <i id="check-mw-4" class="hidden absolute right-2 fa-solid fa-circle-check text-emerald-500 text-sm"></i>
+                                        </div>
+                                    </td>
+                                    <td class="p-2">
+                                        <select id="t-wp-4" onchange="saveData()" class="w-full bg-white border border-slate-200 rounded-lg py-1 px-2 text-xs focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 outline-none font-medium">
+                                            <option value="">Choose...</option>
+                                            <option value="p1">Player 1 (Orange)</option>
+                                            <option value="p2">Player 2 (Blue)</option>
+                                        </select>
+                                    </td>
+                                </tr>
+                                <!-- Row 5 -->
+                                <tr class="hover:bg-slate-50/50">
+                                    <td class="p-3 text-center font-bold bg-slate-50/30 text-slate-700">5</td>
+                                    <td class="p-2">
+                                        <div class="relative flex items-center">
+                                            <input type="number" id="t-sm-5" oninput="validateCell('sm', 5, 15)" class="w-full bg-white border border-slate-200 rounded-lg py-1 px-2 text-sm focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition outline-none font-semibold">
+                                            <i id="check-sm-5" class="hidden absolute right-2 fa-solid fa-circle-check text-emerald-500 text-sm"></i>
+                                        </div>
+                                    </td>
+                                    <td class="p-2">
+                                        <div class="relative flex items-center">
+                                            <input type="number" id="t-mw-5" oninput="validateCell('mw', 5, 14)" class="w-full bg-white border border-slate-200 rounded-lg py-1 px-2 text-sm focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition outline-none font-semibold">
+                                            <i id="check-mw-5" class="hidden absolute right-2 fa-solid fa-circle-check text-emerald-500 text-sm"></i>
+                                        </div>
+                                    </td>
+                                    <td class="p-2">
+                                        <select id="t-wp-5" onchange="saveData()" class="w-full bg-white border border-slate-200 rounded-lg py-1 px-2 text-xs focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 outline-none font-medium">
+                                            <option value="">Choose...</option>
+                                            <option value="p1">Player 1 (Orange)</option>
+                                            <option value="p2">Player 2 (Blue)</option>
+                                        </select>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Helpful Math Insights -->
+                    <div class="bg-indigo-50 border border-indigo-100 rounded-xl p-4 text-xs text-indigo-950 space-y-1.5 leading-relaxed">
+                        <h4 class="font-bold flex items-center gap-1.5 text-indigo-800 text-sm">
+                            <i class="fa-solid fa-graduation-cap"></i> Theoretical Checkpoint
+                        </h4>
+                        <p><strong>Max Moves formula:</strong> For <i>n</i> dots, the max moves allowed before a game terminates is always <strong>3n - 1</strong>.</p>
+                        <p><strong>Starting Moves formula:</strong> Since you can draw a loop from each dot (n possibilities) or connect any two dots (nC2), the formula is <strong>n + n(n-1)/2 = n(n+1)/2</strong>. These are triangular numbers!</p>
+                    </div>
+                </div>
+
+                <!-- Live Dynamic Graphing Area -->
+                <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 flex flex-col justify-between">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                        <div>
+                            <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                                <i class="fa-solid fa-chart-line text-indigo-600"></i> Double-Line Pattern Graph
+                            </h2>
+                            <p class="text-xs text-slate-500">Visualizing formulas vs student inputs</p>
+                        </div>
+                        <!-- Graph Mode Toggle -->
+                        <div class="flex items-center gap-2 bg-slate-100 py-1.5 px-3 rounded-lg border border-slate-200">
+                            <label class="text-xs font-semibold text-slate-600 cursor-pointer select-none flex items-center gap-2">
+                                <input type="checkbox" id="toggle-theoretical-lines" class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 h-4 w-4">
+                                Show Paterson-Conway Formulas
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Beautiful SVG Grid Rendering -->
+                    <div class="relative py-4 flex items-center justify-center">
+                        <svg id="sprouts-svg-graph" viewBox="0 0 500 350" class="w-full max-w-[500px] h-auto overflow-visible select-none">
+                            <!-- Definition block for graph styling markers -->
+                            <defs>
+                                <linearGradient id="grid-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+                                    <stop offset="0%" stop-color="#f8fafc" />
+                                    <stop offset="100%" stop-color="#ffffff" />
+                                </linearGradient>
+                            </defs>
+                            
+                            <!-- Plot Area Grid Background -->
+                            <rect x="50" y="20" width="410" height="280" fill="url(#grid-grad)" stroke="#cbd5e1" stroke-width="1" />
+                            
+                            <!-- Vertical gridlines (n = 1 to 5) -->
+                            <g stroke="#e2e8f0" stroke-width="1" stroke-dasharray="2,2">
+                                <line x1="118.3" y1="20" x2="118.3" y2="300" />
+                                <line x1="186.6" y1="20" x2="186.6" y2="300" />
+                                <line x1="255" y1="20" x2="255" y2="300" />
+                                <line x1="323.3" y1="20" x2="323.3" y2="300" />
+                                <line x1="391.6" y1="20" x2="391.6" y2="300" />
+                            </g>
+
+                            <!-- Horizontal gridlines (Values: 5, 10, 15, 20) -->
+                            <g stroke="#e2e8f0" stroke-width="1" stroke-dasharray="2,2">
+                                <line x1="50" y1="230" x2="460" y2="230" />
+                                <line x1="50" y1="160" x2="460" y2="160" />
+                                <line x1="50" y1="90" x2="460" y2="90" />
+                                <line x1="50" y1="20" x2="460" y2="20" />
+                            </g>
+
+                            <!-- Horizontal and Vertical Solid Axes -->
+                            <line x1="50" y1="300" x2="460" y2="300" stroke="#475569" stroke-width="2" />
+                            <line x1="50" y1="20" x2="50" y2="300" stroke="#475569" stroke-width="2" />
+
+                            <!-- X Axis Labels (n = 1 to 5) -->
+                            <text x="118.3" y="320" text-anchor="middle" font-size="11" fill="#64748b" font-weight="bold">1</text>
+                            <text x="186.6" y="320" text-anchor="middle" font-size="11" fill="#64748b" font-weight="bold">2</text>
+                            <text x="255" y="320" text-anchor="middle" font-size="11" fill="#64748b" font-weight="bold">3</text>
+                            <text x="323.3" y="320" text-anchor="middle" font-size="11" fill="#64748b" font-weight="bold">4</text>
+                            <text x="391.6" y="320" text-anchor="middle" font-size="11" fill="#64748b" font-weight="bold">5</text>
+                            <text x="255" y="342" text-anchor="middle" font-size="12" fill="#334155" font-weight="extrabold">Number of dots to start (n)</text>
+
+                            <!-- Y Axis Labels (Values 0, 5, 10, 15, 20) -->
+                            <text x="40" y="304" text-anchor="end" font-size="11" fill="#64748b" font-weight="bold">0</text>
+                            <text x="40" y="234" text-anchor="end" font-size="11" fill="#64748b" font-weight="bold">5</text>
+                            <text x="40" y="164" text-anchor="end" font-size="11" fill="#64748b" font-weight="bold">10</text>
+                            <text x="40" y="94" text-anchor="end" font-size="11" fill="#64748b" font-weight="bold">15</text>
+                            <text x="40" y="24" text-anchor="end" font-size="11" fill="#64748b" font-weight="bold">20</text>
+                            
+                            <!-- Vertical Y-Axis Title -->
+                            <text x="15" y="160" transform="rotate(-90 15 160)" text-anchor="middle" font-size="12" fill="#334155" font-weight="extrabold">Value / Count</text>
+
+                            <!-- THEORETICAL GRAPH LINES (Toggled by code, starts HIDDEN) -->
+                            <!-- Line 1: Starting Moves Formula (Triangular) -->
+                            <path id="formula-sm-line" d="M 118.3 286 L 186.6 258 L 255 216 L 323.3 160 L 391.6 90" fill="none" stroke="#a78bfa" stroke-width="2" stroke-dasharray="4,4" class="transition-all duration-300" stroke-opacity="0" />
+                            <!-- Line 2: Maximum Moves Formula (Linear 3n-1) -->
+                            <path id="formula-mw-line" d="M 118.3 272 L 186.6 230 L 255 188 L 323.3 146 L 391.6 104" fill="none" stroke="#fdba74" stroke-width="2" stroke-dasharray="4,4" class="transition-all duration-300" stroke-opacity="0" />
+
+                            <!-- STUDENT RECORDED DATA PLOTTED LINES -->
+                            <path id="student-sm-line" d="" fill="none" stroke="#6366f1" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="transition-all duration-300" />
+                            <path id="student-mw-line" d="" fill="none" stroke="#f97316" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="transition-all duration-300" />
+
+                            <!-- PLOTTED POINTS CONTAINER (Dynamically injected) -->
+                            <g id="plotted-points-group"></g>
+                        </svg>
+                    </div>
+
+                    <!-- Custom Interactive Legend -->
+                    <div class="grid grid-cols-2 gap-4 border-t border-slate-100 pt-3">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-4 h-1.5 rounded-full bg-indigo-500"></span>
+                            <div>
+                                <span class="text-xs font-bold text-slate-800 block">Starting Moves</span>
+                                <span class="text-[10px] text-slate-400 font-semibold uppercase" id="legend-sm-formula-text">Experimental Data</span>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-4 h-1.5 rounded-full bg-orange-500"></span>
+                            <div>
+                                <span class="text-xs font-bold text-slate-800 block">Max Moves to Win</span>
+                                <span class="text-[10px] text-slate-400 font-semibold uppercase" id="legend-mw-formula-text">Experimental Data</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ANALYSIS LAB REPORT TAB -->
+        <div id="analysis-tab" class="tab-content hidden space-y-6 animate-fadeIn">
+            <!-- Summary Stats Card -->
+            <div class="bg-gradient-to-r from-teal-50 to-emerald-50 rounded-2xl p-6 border border-teal-100 shadow-sm flex flex-col md:flex-row items-center justify-between gap-4">
+                <div class="space-y-1">
+                    <h3 class="text-lg font-bold text-emerald-950">Sprouts Digital Lab Notebook</h3>
+                    <p class="text-xs text-emerald-800 leading-relaxed">Respond to the analytical prompts below based on the mathematical shape and pattern of each line. Once finished, export your entire lab report as a perfectly structured report for print or digital submission!</p>
+                </div>
+                <button onclick="exportLabReport()" class="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-5 py-3 rounded-xl shadow-md transition-all active:scale-95 shrink-0">
+                    <i class="fa-solid fa-file-pdf"></i> Export & Print Report
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Section: Max Moves -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6 space-y-5">
+                    <h3 class="text-base font-extrabold text-slate-800 flex items-center gap-2 border-b border-slate-100 pb-3 uppercase tracking-wider">
+                        <i class="fa-solid fa-arrow-trend-up text-orange-500"></i> Max Moves Analysis
+                    </h3>
+
+                    <!-- Question 1 -->
+                    <div class="space-y-2">
+                        <label class="block text-xs font-bold text-slate-500 uppercase tracking-wide">1. Shape Comment & Expression</label>
+                        <p class="text-xs text-slate-400 leading-relaxed">What shape does the "Max Moves" line make, and what type of mathematical expression causes it?</p>
+                        <textarea id="q-mw-shape" placeholder="E.g., The line is straight and linear, showing a constant rate of change. This indicates a linear expression (first-degree polynomial)..." class="worksheet-input w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-sm focus:bg-white focus:border-emerald-500 outline-none transition h-24 font-medium"></textarea>
+                    </div>
+
+                    <!-- Question 2 -->
+                    <div class="space-y-2">
+                        <label class="block text-xs font-bold text-slate-500 uppercase tracking-wide">2. Recursive Rule</label>
+                        <p class="text-xs text-slate-400 leading-relaxed">State a rule that describes the pattern as you move down the Max Moves column.</p>
+                        <textarea id="q-mw-recursive" placeholder="E.g., Start at 2 and add 3 to get the next term..." class="worksheet-input w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-sm focus:bg-white focus:border-emerald-500 outline-none transition h-20 font-medium"></textarea>
+                    </div>
+
+                    <!-- Question 3 -->
+                    <div class="space-y-2">
+                        <label class="block text-xs font-bold text-slate-500 uppercase tracking-wide">3. Explicit Rule (n)</label>
+                        <p class="text-xs text-slate-400 leading-relaxed">Using starting dots as 'n', state the algebraic rule.</p>
+                        <input type="text" id="q-mw-explicit" placeholder="E.g., 3n - 1" class="worksheet-input w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-sm focus:bg-white focus:border-emerald-500 outline-none transition font-semibold">
+                    </div>
+
+                    <!-- Question 4 -->
+                    <div class="space-y-2">
+                        <label class="block text-xs font-bold text-slate-500 uppercase tracking-wide">4. Prediction for 10 Dots</label>
+                        <p class="text-xs text-slate-400 leading-relaxed">How many moves to win if we begin with 10 dots?</p>
+                        <input type="text" id="q-mw-10dots" placeholder="Show calculation: 3(10) - 1 = 29 moves" class="worksheet-input w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-sm focus:bg-white focus:border-emerald-500 outline-none transition font-semibold">
+                    </div>
+                </div>
+
+                <!-- Section: Starting Moves -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6 space-y-5">
+                    <h3 class="text-base font-extrabold text-slate-800 flex items-center gap-2 border-b border-slate-100 pb-3 uppercase tracking-wider">
+                        <i class="fa-solid fa-bolt text-indigo-500"></i> Starting Moves Analysis
+                    </h3>
+
+                    <!-- Question 1 -->
+                    <div class="space-y-2">
+                        <label class="block text-xs font-bold text-slate-500 uppercase tracking-wide">1. Shape Comment & Expression</label>
+                        <p class="text-xs text-slate-400 leading-relaxed">What shape does the "Starting Moves" line make, and what type of mathematical expression causes it?</p>
+                        <textarea id="q-sm-shape" placeholder="E.g., The line forms an upward-curving parabolic shape, which indicates a quadratic relationship..." class="worksheet-input w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-sm focus:bg-white focus:border-emerald-500 outline-none transition h-24 font-medium"></textarea>
+                    </div>
+
+                    <!-- Question 2 -->
+                    <div class="space-y-2">
+                        <label class="block text-xs font-bold text-slate-500 uppercase tracking-wide">2. Pattern Rule (Recursive)</label>
+                        <p class="text-xs text-slate-400 leading-relaxed">Describe the pattern seen as you move down the "Starting Moves" column.</p>
+                        <textarea id="q-sm-recursive" placeholder="E.g., The difference between terms increases by 1 each time (+2, then +3, then +4...)" class="worksheet-input w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-sm focus:bg-white focus:border-emerald-500 outline-none transition h-20 font-medium"></textarea>
+                    </div>
+
+                    <!-- Question 3 -->
+                    <div class="space-y-2">
+                        <label class="block text-xs font-bold text-slate-500 uppercase tracking-wide">3. Explicit Rule (Bonus)</label>
+                        <p class="text-xs text-slate-400 leading-relaxed">Find the explicit quadratic formula using starting dots 'n'.</p>
+                        <input type="text" id="q-sm-explicit" placeholder="E.g., n(n + 1) / 2" class="worksheet-input w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-sm focus:bg-white focus:border-emerald-500 outline-none transition font-semibold">
+                    </div>
+
+                    <!-- Question 4 -->
+                    <div class="space-y-2">
+                        <label class="block text-xs font-bold text-slate-500 uppercase tracking-wide">4. Prediction for 10 Dots</label>
+                        <p class="text-xs text-slate-400 leading-relaxed">What are the total possible starting moves for 10 dots?</p>
+                        <input type="text" id="q-sm-10dots" placeholder="Show calculation: 10(11) / 2 = 55 moves" class="worksheet-input w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-sm focus:bg-white focus:border-emerald-500 outline-none transition font-semibold">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- RULES TAB -->
+        <div id="rules-tab" class="tab-content hidden space-y-6 animate-fadeIn">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6 md:p-8">
+                <div class="max-w-3xl mx-auto space-y-6">
+                    <div class="text-center space-y-2 border-b border-slate-100 pb-5">
+                        <h2 class="text-2xl font-black text-slate-800">SPROUTS Rules of Engagement</h2>
+                        <p class="text-sm text-slate-500">Sprouts is an elegant mathematical topology game invented by John Conway and Michael Paterson.</p>
+                    </div>
+
+                    <!-- Rule Grid -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="space-y-4">
+                            <!-- Rule 1 -->
+                            <div class="flex gap-4">
+                                <span class="flex items-center justify-center w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 font-extrabold text-sm shrink-0">1</span>
+                                <div class="space-y-1">
+                                    <h4 class="font-bold text-slate-800">Starting Grid</h4>
+                                    <p class="text-xs text-slate-500 leading-relaxed">Start with 1 to 10 active dots placed cleanly on the page.</p>
+                                </div>
+                            </div>
+                            <!-- Rule 2 -->
+                            <div class="flex gap-4">
+                                <span class="flex items-center justify-center w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 font-extrabold text-sm shrink-0">2</span>
+                                <div class="space-y-1">
+                                    <h4 class="font-bold text-slate-800">Draw & Sprout</h4>
+                                    <p class="text-xs text-slate-500 leading-relaxed">On your turn, draw a curve between two active dots, or draw a loop from a dot back to itself. Immediately place a brand new dot on the curve you just created.</p>
+                                </div>
+                            </div>
+                            <!-- Rule 3 -->
+                            <div class="flex gap-4">
+                                <span class="flex items-center justify-center w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 font-extrabold text-sm shrink-0">3</span>
+                                <div class="space-y-1">
+                                    <h4 class="font-bold text-slate-800">No Crossings</h4>
+                                    <p class="text-xs text-slate-500 leading-relaxed">Curves cannot cross another curve, nor can they pass straight through existing dots.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="space-y-4">
+                            <!-- Rule 4 -->
+                            <div class="flex gap-4">
+                                <span class="flex items-center justify-center w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 font-extrabold text-sm shrink-0">4</span>
+                                <div class="space-y-1">
+                                    <h4 class="font-bold text-slate-800">Max Three Connections</h4>
+                                    <p class="text-xs text-slate-500 leading-relaxed">A dot is "dead" once 3 lines touch it. Notice that when you place a new sprout dot on a line, it already has 2 connections, leaving it with exactly 1 life left!</p>
+                                </div>
+                            </div>
+                            <!-- Rule 5 -->
+                            <div class="flex gap-4">
+                                <span class="flex items-center justify-center w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 font-extrabold text-sm shrink-0">5</span>
+                                <div class="space-y-1">
+                                    <h4 class="font-bold text-slate-800">Last Move Wins</h4>
+                                    <p class="text-xs text-slate-500 leading-relaxed">The winner is the player who makes the final possible move of the game, leaving the opponent with zero viable legal moves.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Visual Guide Slide -->
+                    <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200/60 space-y-3 mt-4">
+                        <h4 class="font-bold text-sm text-slate-800 flex items-center gap-1.5">
+                            <i class="fa-solid fa-seedling text-emerald-600"></i> Sprouts Botany Analogy
+                        </h4>
+                        <p class="text-xs text-slate-500 leading-relaxed">To help you keep track, each active dot in our game draws small glowing "buds" or "leaves" around its perimeter. Each leaf represents a remaining "life" or connection. When a dot reaches 3 connections, all leaves wither and the dot turns dark and closed off, signifying that it can no longer be played from or snapped to.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer of Page -->
+    <footer class="bg-white border-t border-slate-200/80 text-slate-400 py-4 px-6 text-center text-xs mt-auto no-print">
+        <p>&copy; 2026 Digital Math Classrooms. All rights reserved. SPROUTS Digital Game Console & Graph Lab.</p>
+    </footer>
+
+    <!-- DEDICATED PRINT-ONLY LAYOUT (Completely invisible on screens) -->
+    <div id="print-report-layout" class="hidden bg-white text-slate-900 p-10 font-sans">
+        <!-- Header Page Section -->
+        <div class="border-b-4 border-emerald-600 pb-4 mb-8 flex justify-between items-end">
+            <div>
+                <h1 class="text-3xl font-black text-slate-900 tracking-tight uppercase">SPROUTS! Digital Lab Report</h1>
+                <p class="text-sm font-medium text-slate-500 mt-1">Conway-Paterson Topological Game & Pattern Analysis</p>
+            </div>
+            <div class="text-right text-xs text-slate-500 font-semibold space-y-1">
+                <p>Date: <span id="print-date" class="border-b border-slate-300 pb-0.5 px-1 font-bold"></span></p>
+                <p>Term / Semester: <span class="font-bold">2026 Math Honors</span></p>
+            </div>
+        </div>
+
+        <!-- Identity & Meta Section -->
+        <div class="grid grid-cols-2 gap-6 bg-slate-50 p-4 rounded-xl border border-slate-200 mb-8">
+            <div>
+                <span class="text-[10px] font-extrabold text-slate-500 uppercase tracking-wide block">Student Full Name</span>
+                <span id="print-student-name" class="text-base font-bold text-slate-800 block mt-0.5">Not Provided</span>
+            </div>
+            <div>
+                <span class="text-[10px] font-extrabold text-slate-500 uppercase tracking-wide block">Class / Period</span>
+                <span id="print-student-class" class="text-base font-bold text-slate-800 block mt-0.5">Not Provided</span>
+            </div>
+        </div>
+
+        <!-- Row: Table & Graph Container on Print -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8" style="page-break-inside: avoid;">
+            <!-- Print Data Sheet -->
+            <div class="space-y-4">
+                <h2 class="text-lg font-bold text-slate-800 flex items-center gap-1.5 border-b pb-2">
+                    <i class="fa-solid fa-table-list"></i> Recorded Game Data Sheet
+                </h2>
+                <table class="w-full text-left text-xs border-collapse border border-slate-300">
+                    <thead>
+                        <tr class="bg-slate-100 text-slate-700 font-extrabold uppercase border-b border-slate-300">
+                            <th class="p-3 border-r border-slate-300 text-center">Starting Dots (n)</th>
+                            <th class="p-3 border-r border-slate-300 text-center">Possible Starting Moves</th>
+                            <th class="p-3 border-r border-slate-300 text-center">Max Moves to Win</th>
+                            <th class="p-3 text-center">Winning Player</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-300 font-medium">
+                        <tr class="h-10">
+                            <td class="p-2 text-center font-bold bg-slate-50 border-r border-slate-300">1</td>
+                            <td id="print-sm-1" class="p-2 text-center border-r border-slate-300 font-semibold">--</td>
+                            <td id="print-mw-1" class="p-2 text-center border-r border-slate-300 font-semibold">--</td>
+                            <td id="print-wp-1" class="p-2 text-center font-semibold">--</td>
+                        </tr>
+                        <tr class="h-10">
+                            <td class="p-2 text-center font-bold bg-slate-50 border-r border-slate-300">2</td>
+                            <td id="print-sm-2" class="p-2 text-center border-r border-slate-300 font-semibold">--</td>
+                            <td id="print-mw-2" class="p-2 text-center border-r border-slate-300 font-semibold">--</td>
+                            <td id="print-wp-2" class="p-2 text-center font-semibold">--</td>
+                        </tr>
+                        <tr class="h-10">
+                            <td class="p-2 text-center font-bold bg-slate-50 border-r border-slate-300">3</td>
+                            <td id="print-sm-3" class="p-2 text-center border-r border-slate-300 font-semibold">--</td>
+                            <td id="print-mw-3" class="p-2 text-center border-r border-slate-300 font-semibold">--</td>
+                            <td id="print-wp-3" class="p-2 text-center font-semibold">--</td>
+                        </tr>
+                        <tr class="h-10">
+                            <td class="p-2 text-center font-bold bg-slate-50 border-r border-slate-300">4</td>
+                            <td id="print-sm-4" class="p-2 text-center border-r border-slate-300 font-semibold">--</td>
+                            <td id="print-mw-4" class="p-2 text-center border-r border-slate-300 font-semibold">--</td>
+                            <td id="print-wp-4" class="p-2 text-center font-semibold">--</td>
+                        </tr>
+                        <tr class="h-10">
+                            <td class="p-2 text-center font-bold bg-slate-50 border-r border-slate-300">5</td>
+                            <td id="print-sm-5" class="p-2 text-center border-r border-slate-300 font-semibold">--</td>
+                            <td id="print-mw-5" class="p-2 text-center border-r border-slate-300 font-semibold">--</td>
+                            <td id="print-wp-5" class="p-2 text-center font-semibold">--</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Print Graph Copy (Cloned during export) -->
+            <div class="space-y-4">
+                <h2 class="text-lg font-bold text-slate-800 flex items-center gap-1.5 border-b pb-2">
+                    <i class="fa-solid fa-chart-line"></i> Double-Line Pattern Graph
+                </h2>
+                <div class="border border-slate-200 rounded-xl p-2 flex items-center justify-center bg-white" id="print-graph-container">
+                    <!-- Cloned Graph SVG is injected here on demand -->
+                </div>
+            </div>
+        </div>
+
+        <div style="page-break-before: always;"></div>
+
+        <!-- Section: Print Questions -->
+        <div class="space-y-8">
+            <h2 class="text-xl font-black text-slate-800 border-b-2 pb-2 mb-4 uppercase tracking-wider">
+                <i class="fa-solid fa-file-signature"></i> Mathematical Analysis Responses
+            </h2>
+
+            <!-- Section Max Moves -->
+            <div class="space-y-4">
+                <h3 class="text-base font-bold text-orange-600 uppercase tracking-wide border-b pb-1">Part A: Maximum Number of Moves to Win</h3>
+                
+                <div class="space-y-2">
+                    <h4 class="text-xs font-extrabold text-slate-500 uppercase">1. Shape Comment & Expression:</h4>
+                    <p id="print-q-mw-shape" class="text-sm font-medium text-slate-800 pl-4 border-l-2 border-slate-300 min-h-[40px] italic"></p>
+                </div>
+                
+                <div class="space-y-2">
+                    <h4 class="text-xs font-extrabold text-slate-500 uppercase">2. Recursive Rule:</h4>
+                    <p id="print-q-mw-recursive" class="text-sm font-medium text-slate-800 pl-4 border-l-2 border-slate-300 min-h-[30px] italic"></p>
+                </div>
+                
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="space-y-2">
+                        <h4 class="text-xs font-extrabold text-slate-500 uppercase">3. Explicit Rule (n):</h4>
+                        <p id="print-q-mw-explicit" class="text-sm font-bold text-slate-900 pl-4 border-l-2 border-slate-300 italic"></p>
+                    </div>
+                    <div class="space-y-2">
+                        <h4 class="text-xs font-extrabold text-slate-500 uppercase">4. Prediction for 10 Dots:</h4>
+                        <p id="print-q-mw-10dots" class="text-sm font-bold text-slate-900 pl-4 border-l-2 border-slate-300 italic"></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section Starting Moves -->
+            <div class="space-y-4 pt-4">
+                <h3 class="text-base font-bold text-indigo-600 uppercase tracking-wide border-b pb-1">Part B: Number of Possible Starting Moves</h3>
+                
+                <div class="space-y-2">
+                    <h4 class="text-xs font-extrabold text-slate-500 uppercase">1. Shape Comment & Expression:</h4>
+                    <p id="print-q-sm-shape" class="text-sm font-medium text-slate-800 pl-4 border-l-2 border-slate-300 min-h-[40px] italic"></p>
+                </div>
+                
+                <div class="space-y-2">
+                    <h4 class="text-xs font-extrabold text-slate-500 uppercase">2. Pattern Rule (Recursive):</h4>
+                    <p id="print-q-sm-recursive" class="text-sm font-medium text-slate-800 pl-4 border-l-2 border-slate-300 min-h-[30px] italic"></p>
+                </div>
+                
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="space-y-2">
+                        <h4 class="text-xs font-extrabold text-slate-500 uppercase">3. Explicit Rule (Bonus):</h4>
+                        <p id="print-q-sm-explicit" class="text-sm font-bold text-slate-900 pl-4 border-l-2 border-slate-300 italic"></p>
+                    </div>
+                    <div class="space-y-2">
+                        <h4 class="text-xs font-extrabold text-slate-500 uppercase">4. Prediction for 10 Dots:</h4>
+                        <p id="print-q-sm-10dots" class="text-sm font-bold text-slate-900 pl-4 border-l-2 border-slate-300 italic"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Print Footer Signature block -->
+        <div class="mt-16 pt-6 border-t border-slate-200 text-center text-xs text-slate-400">
+            <p>Sprouts Game Console & Graph Lab &bull; Calculated in 2026. Approved for curriculum standards.</p>
+        </div>
+    </div>
+
+    <script>
+        /* Modern Sound Synthesizer via Web Audio API */
+        class SoundSynth {
+            constructor() {
+                this.ctx = null;
+            }
+            init() {
+                if (!this.ctx) {
+                    this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+            }
+            playSnap() {
+                this.init();
+                if (!this.ctx) return;
+                let osc = this.ctx.createOscillator();
+                let gain = this.ctx.createGain();
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(600, this.ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(150, this.ctx.currentTime + 0.1);
+                
+                gain.gain.setValueAtTime(0.15, this.ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.1);
+                
+                osc.start();
+                osc.stop(this.ctx.currentTime + 0.1);
+            }
+            playSprout() {
+                this.init();
+                if (!this.ctx) return;
+                let osc = this.ctx.createOscillator();
+                let gain = this.ctx.createGain();
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(250, this.ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(800, this.ctx.currentTime + 0.25);
+                
+                gain.gain.setValueAtTime(0.12, this.ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.25);
+                
+                osc.start();
+                osc.stop(this.ctx.currentTime + 0.25);
+            }
+            playError() {
+                this.init();
+                if (!this.ctx) return;
+                let osc = this.ctx.createOscillator();
+                let gain = this.ctx.createGain();
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(130, this.ctx.currentTime);
+                osc.frequency.linearRampToValueAtTime(90, this.ctx.currentTime + 0.3);
+                
+                gain.gain.setValueAtTime(0.2, this.ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.3);
+                
+                osc.start();
+                osc.stop(this.ctx.currentTime + 0.3);
+            }
+            playWin() {
+                this.init();
+                if (!this.ctx) return;
+                const notes = [523.25, 659.25, 783.99, 1046.50]; // C Major chord
+                notes.forEach((freq, idx) => {
+                    let osc = this.ctx.createOscillator();
+                    let gain = this.ctx.createGain();
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.frequency.value = freq;
+                    gain.gain.setValueAtTime(0.08, this.ctx.currentTime + idx * 0.1);
+                    gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + idx * 0.1 + 0.6);
+                    osc.start(this.ctx.currentTime + idx * 0.1);
+                    osc.stop(this.ctx.currentTime + idx * 0.1 + 0.65);
+                });
+            }
+        }
+        const sfx = new SoundSynth();
+
+        /* Sprouts Game Controller Core Variables */
+        const canvas = document.getElementById('sprouts-canvas');
+        const ctx = canvas.getContext('2d');
+        
+        let startingDotsCount = 1;
+        let dots = [];
+        let lines = [];
+        let moveHistory = [];
+        let currentPlayerTurn = 1; // 1: Orange, 2: Blue
+        let gameEnded = false;
+        
+        // Interaction temp vars
+        let isDrawing = false;
+        let currentPath = [];
+        let startDot = null;
+        let hoverDot = null;
+        let isPathValidNow = true;
+        let currentValidationMessage = "";
+
+        // Polish curves using 3-point weighted moving averages
+        function smoothPoints(points, iterations = 5) {
+            if (points.length < 3) return points;
+            let current = points.map(p => ({ x: p.x, y: p.y }));
+            for (let iter = 0; iter < iterations; iter++) {
+                let next = [];
+                next.push({ x: current[0].x, y: current[0].y }); // Lock exact start
+                for (let i = 1; i < current.length - 1; i++) {
+                    let prev = current[i - 1];
+                    let curr = current[i];
+                    let nxt = current[i + 1];
+                    next.push({
+                        x: 0.25 * prev.x + 0.5 * curr.x + 0.25 * nxt.x,
+                        y: 0.25 * prev.y + 0.5 * curr.y + 0.25 * nxt.y
+                    });
+                }
+                next.push({ x: current[current.length - 1].x, y: current[current.length - 1].y }); // Lock exact end
+                current = next;
+            }
+            return current;
+        }
+
+        // Make Canvas crisp on high-dpi displays
+        function resizeCanvas() {
+            const rect = canvas.parentNode.getBoundingClientRect();
+            canvas.width = rect.width * window.devicePixelRatio;
+            canvas.height = rect.height * window.devicePixelRatio;
+            canvas.style.width = rect.width + 'px';
+            canvas.style.height = rect.height + 'px';
+            ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+            drawGame();
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+
+        // CCW formula for line segments intersections
+        function ccw(A, B, C) {
+            return (C.y - A.y) * (B.x - A.x) > (B.y - A.y) * (C.x - A.x);
+        }
+        function intersect(A, B, C, D) {
+            return ccw(A, C, D) !== ccw(B, C, D) && ccw(A, B, C) !== ccw(A, B, D);
+        }
+
+        // Deep validator to check line-crossing, loop limits, and dot crossings
+        function checkPathValidity(tempPath, startId, endId) {
+            if (tempPath.length < 3) return { valid: false, msg: "Line is too short!" };
+
+            if (!endId) {
+                return { valid: false, msg: "Must finish drawing on a valid dot!" };
+            }
+
+            const activeStart = dots.find(d => d.id === startId);
+            const activeEnd = dots.find(d => d.id === endId);
+
+            if (!activeStart || !activeEnd) {
+                return { valid: false, msg: "Invalid endpoint connections." };
+            }
+
+            // Loop logic validation
+            if (startId === endId) {
+                if (activeStart.degree > 1) {
+                    return { valid: false, msg: "Loop requires at least 2 free connections!" };
+                }
+            } else {
+                if (activeStart.degree >= 3 || activeEnd.degree >= 3) {
+                    return { valid: false, msg: "Dot has already reached 3 connections!" };
+                }
+            }
+
+            // Check self-intersection of the drawing path
+            for (let i = 0; i < tempPath.length - 1; i++) {
+                let p1 = tempPath[i];
+                let p2 = tempPath[i+1];
+                for (let j = i + 4; j < tempPath.length - 1; j++) {
+                    let q1 = tempPath[j];
+                    let q2 = tempPath[j+1];
+                    if (intersect(p1, p2, q1, q2)) {
+                        return { valid: false, msg: "Lines cannot cross themselves!" };
+                    }
+                }
+            }
+
+            // Check intersection with existing lines on canvas
+            for (let i = 0; i < tempPath.length - 1; i++) {
+                let p1 = tempPath[i];
+                let p2 = tempPath[i+1];
+
+                for (let line of lines) {
+                    let sharedDotIds = [];
+                    if (line.startDotId === startId || line.startDotId === endId) sharedDotIds.push(line.startDotId);
+                    if (line.endDotId === startId || line.endDotId === endId) sharedDotIds.push(line.endDotId);
+
+                    for (let j = 0; j < line.points.length - 1; j++) {
+                        let q1 = line.points[j];
+                        let q2 = line.points[j+1];
+
+                        // Skip intersection checks inside the 20px snap radius
+                        let isNearShared = false;
+                        for (let dotId of sharedDotIds) {
+                            let dot = dots.find(d => d.id === dotId);
+                            if (dot) {
+                                let distP1 = Math.hypot(p1.x - dot.x, p1.y - dot.y);
+                                let distQ1 = Math.hypot(q1.x - dot.x, q1.y - dot.y);
+                                if (distP1 < 20 || distQ1 < 20) {
+                                    isNearShared = true;
+                                    break;
+                                }
+                            }
+                        }
+                        if (isNearShared) continue;
+
+                        if (intersect(p1, p2, q1, q2)) {
+                            return { valid: false, msg: "Lines cannot cross other lines!" };
+                        }
+                    }
+                }
+            }
+
+            // Verify line does not pass directly through other active/dead dots
+            for (let pt of tempPath) {
+                for (let dot of dots) {
+                    if (dot.id === startId || dot.id === endId) continue;
+                    let dist = Math.hypot(pt.x - dot.x, pt.y - dot.y);
+                    if (dist < 14) {
+                        return { valid: false, msg: "Lines cannot pass through other dots!" };
+                    }
+                }
+            }
+
+            return { valid: true, msg: "Valid move! Release to play." };
+        }
+
+        function setStartingDots(n) {
+            startingDotsCount = n;
+            document.querySelectorAll('.dot-select-btn').forEach(btn => {
+                if (parseInt(btn.dataset.dots) === n) {
+                    btn.classList.add('border-emerald-600', 'bg-emerald-50', 'text-emerald-700', 'shadow-sm');
+                    btn.classList.remove('border-slate-200', 'hover:border-slate-300', 'text-slate-700', 'bg-white');
+                } else {
+                    btn.classList.remove('border-emerald-600', 'bg-emerald-50', 'text-emerald-700', 'shadow-sm');
+                    btn.classList.add('border-slate-200', 'hover:border-slate-300', 'text-slate-700', 'bg-white');
+                }
+            });
+            resetGame();
+        }
+
+        function resetGame() {
+            dots = [];
+            lines = [];
+            moveHistory = [];
+            currentPlayerTurn = 1; 
+            isDrawing = false;
+            currentPath = [];
+            startDot = null;
+            hoverDot = null;
+            isPathValidNow = true;
+            currentValidationMessage = "";
+            gameEnded = false;
+            
+            document.getElementById('winner-overlay').classList.add('hidden');
+            document.getElementById('victory-floating-banner').classList.add('hidden');
+            
+            const rect = canvas.parentNode.getBoundingClientRect();
+            const cx = rect.width / 2;
+            const cy = rect.height / 2;
+            const radius = Math.min(rect.width, rect.height) * 0.25;
+
+            if (startingDotsCount === 1) {
+                dots.push({ id: 1, x: cx, y: cy, degree: 0 });
+            } else if (startingDotsCount === 2) {
+                dots.push({ id: 1, x: cx - radius * 0.9, y: cy, degree: 0 });
+                dots.push({ id: 2, x: cx + radius * 0.9, y: cy, degree: 0 });
+            } else {
+                // Generalized regular polygon arrangement for n = 3 to 10 starting dots
+                // Expand radius limit on high dot counts to prevent squeezing elements
+                const scaleFactor = startingDotsCount > 7 ? 1.25 : 1.1;
+                for (let i = 0; i < startingDotsCount; i++) {
+                    const angle = -Math.PI / 2 + (i * 2 * Math.PI) / startingDotsCount;
+                    dots.push({
+                        id: i + 1,
+                        x: cx + radius * scaleFactor * Math.cos(angle),
+                        y: cy + radius * scaleFactor * Math.sin(angle),
+                        degree: 0
+                    });
+                }
+            }
+
+            updateTurnDisplay();
+            drawGame();
+        }
+
+        function updateTurnDisplay() {
+            document.getElementById('move-count-indicator').innerText = Math.floor(lines.length / 2);
+            
+            const p1Card = document.getElementById('player1-card');
+            const p2Card = document.getElementById('player2-card');
+
+            if (currentPlayerTurn === 1) {
+                p1Card.className = "rounded-xl border-2 border-orange-500 bg-orange-50/50 p-3 text-center transition-all duration-300 shadow-sm";
+                p1Card.querySelector('div:last-child').className = "mt-2 inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-orange-200/60 text-[10px] font-bold text-orange-800";
+                p1Card.querySelector('div:last-child').innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-orange-600 animate-pulse"></span> Active Turn`;
+
+                p2Card.className = "rounded-xl border border-slate-200 bg-white p-3 text-center transition-all duration-300 opacity-60";
+                p2Card.querySelector('div:last-child').className = "mt-2 inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-slate-100 text-[10px] font-bold text-slate-500";
+                p2Card.querySelector('div:last-child').innerText = "Waiting";
+            } else {
+                p2Card.className = "rounded-xl border-2 border-blue-500 bg-blue-50/50 p-3 text-center transition-all duration-300 shadow-sm";
+                p2Card.querySelector('div:last-child').className = "mt-2 inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-blue-200/60 text-[10px] font-bold text-blue-800";
+                p2Card.querySelector('div:last-child').innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-blue-600 animate-pulse"></span> Active Turn`;
+
+                p1Card.className = "rounded-xl border border-slate-200 bg-white p-3 text-center transition-all duration-300 opacity-60";
+                p1Card.querySelector('div:last-child').className = "mt-2 inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-slate-100 text-[10px] font-bold text-slate-500";
+                p1Card.querySelector('div:last-child').innerText = "Waiting";
+            }
+        }
+
+        // Topological analysis to find if game is finished
+        function checkAnyMovesLeft() {
+            let freeLives = dots.map(d => 3 - d.degree);
+            let dotsWithAtLeastOneLife = freeLives.filter(l => l >= 1).length;
+            let dotsWithAtLeastTwoLives = freeLives.filter(l => l >= 2).length;
+
+            if (dotsWithAtLeastOneLife >= 2) return true;
+            if (dotsWithAtLeastTwoLives >= 1) return true;
+
+            return false;
+        }
+
+        function declareWinner(winnerNum) {
+            gameEnded = true;
+            sfx.playWin();
+            const overlay = document.getElementById('winner-overlay');
+            const title = document.getElementById('winner-title');
+            
+            title.innerText = winnerNum === 1 ? "Player 1 (Orange) Wins!" : "Player 2 (Blue) Wins!";
+            overlay.classList.remove('hidden');
+        }
+
+        /* Post-Win View Inspector Actions */
+        function minimizeWinnerOverlay() {
+            // Hide full screen overlay
+            document.getElementById('winner-overlay').classList.add('hidden');
+            // Populate and show the neat, floating victory banner
+            const banner = document.getElementById('victory-floating-banner');
+            const bannerText = document.getElementById('victory-banner-text');
+            bannerText.innerText = currentPlayerTurn === 1 ? "Player 1 (Orange) is the Victor!" : "Player 2 (Blue) is the Victor!";
+            banner.classList.remove('hidden');
+        }
+
+        function restoreWinnerOverlay() {
+            document.getElementById('victory-floating-banner').classList.add('hidden');
+            document.getElementById('winner-overlay').classList.remove('hidden');
+        }
+
+        // Undo move function
+        function undoMove() {
+            if (moveHistory.length === 0) return;
+            const prevState = moveHistory.pop();
+            dots = JSON.parse(prevState.dots);
+            lines = JSON.parse(prevState.lines);
+            currentPlayerTurn = prevState.currentPlayerTurn;
+            gameEnded = false;
+            
+            document.getElementById('winner-overlay').classList.add('hidden');
+            document.getElementById('victory-floating-banner').classList.add('hidden');
+            updateTurnDisplay();
+            drawGame();
+            sfx.playSnap();
+        }
+
+        // Draw decorative sprouts visually representing 3 degrees/lives
+        function drawSproutPetals(x, y, degree) {
+            const lives = 3 - degree;
+            if (lives <= 0) return;
+
+            ctx.save();
+            ctx.translate(x, y);
+
+            const leafAngles = [0, 120, 240];
+            
+            for (let i = 0; i < lives; i++) {
+                ctx.save();
+                ctx.rotate((leafAngles[i] * Math.PI) / 180);
+                
+                ctx.beginPath();
+                ctx.moveTo(8, 0);
+                ctx.quadraticCurveTo(15, -6, 22, 0);
+                ctx.quadraticCurveTo(15, 6, 8, 0);
+                
+                ctx.fillStyle = '#10b981'; 
+                ctx.fill();
+                
+                ctx.strokeStyle = '#059669';
+                ctx.lineWidth = 1;
+                ctx.stroke();
+                ctx.restore();
+            }
+            ctx.restore();
+        }
+
+        // Rendering Engine for complete field
+        function drawGame() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // 1. Draw completed lines
+            for (let line of lines) {
+                ctx.beginPath();
+                ctx.moveTo(line.points[0].x, line.points[0].y);
+                for (let i = 1; i < line.points.length; i++) {
+                    ctx.lineTo(line.points[i].x, line.points[i].y);
+                }
+                ctx.strokeStyle = line.player === 1 ? '#f97316' : '#3b82f6'; 
+                ctx.lineWidth = 4;
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+                ctx.stroke();
+            }
+
+            // 2. Draw dragging path
+            if (isDrawing && currentPath.length > 0) {
+                ctx.beginPath();
+                ctx.moveTo(currentPath[0].x, currentPath[0].y);
+                for (let i = 1; i < currentPath.length; i++) {
+                    ctx.lineTo(currentPath[i].x, currentPath[i].y);
+                }
+                ctx.strokeStyle = isPathValidNow ? '#10b981' : '#ef4444'; 
+                ctx.lineWidth = 4;
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+                ctx.stroke();
+            }
+
+            // 3. Draw Dots
+            for (let dot of dots) {
+                ctx.beginPath();
+                ctx.arc(dot.x, dot.y, 8, 0, 2 * Math.PI);
+                
+                if (dot.degree >= 3) {
+                    ctx.fillStyle = '#334155'; 
+                    ctx.strokeStyle = '#64748b';
+                } else {
+                    ctx.fillStyle = '#ffffff'; 
+                    ctx.strokeStyle = '#10b981'; 
+                }
+                ctx.lineWidth = 2.5;
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.arc(dot.x, dot.y, 3, 0, 2 * Math.PI);
+                ctx.fillStyle = dot.degree >= 3 ? '#64748b' : '#047857';
+                ctx.fill();
+
+                drawSproutPetals(dot.x, dot.y, dot.degree);
+            }
+
+            // 4. Draw snap hover indicators
+            if (hoverDot && hoverDot.degree < 3 && !gameEnded) {
+                ctx.beginPath();
+                ctx.arc(hoverDot.x, hoverDot.y, 14, 0, 2 * Math.PI);
+                ctx.strokeStyle = 'rgba(16, 185, 129, 0.45)';
+                ctx.lineWidth = 2;
+                ctx.setLineDash([4, 4]);
+                ctx.stroke();
+                ctx.setLineDash([]);
+            }
+        }
+
+        function getCanvasCoords(e) {
+            const rect = canvas.getBoundingClientRect();
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            return {
+                x: clientX - rect.left,
+                y: clientY - rect.top
+            };
+        }
+
+        function handlePointerStart(e) {
+            if (gameEnded) return; // Freeze interactions post-victory
+            e.preventDefault();
+            const coords = getCanvasCoords(e);
+            
+            const clickedDot = dots.find(dot => Math.hypot(coords.x - dot.x, coords.y - dot.y) < 22);
+            
+            if (clickedDot) {
+                if (clickedDot.degree >= 3) {
+                    document.getElementById('canvas-feedback').innerText = "❌ Dot is full (has 3 connections!)";
+                    sfx.playError();
+                    return;
+                }
+                moveHistory.push({
+                    dots: JSON.stringify(dots),
+                    lines: JSON.stringify(lines),
+                    currentPlayerTurn: currentPlayerTurn
+                });
+
+                isDrawing = true;
+                startDot = clickedDot;
+                currentPath = [{ x: clickedDot.x, y: clickedDot.y }];
+                isPathValidNow = true;
+                currentValidationMessage = "Draw a line to another dot!";
+                document.getElementById('canvas-feedback').innerText = currentValidationMessage;
+                sfx.playSnap();
+            }
+        }
+
+        function handlePointerMove(e) {
+            if (!isDrawing || gameEnded) return;
+            e.preventDefault();
+            const coords = getCanvasCoords(e);
+            
+            const lastPt = currentPath[currentPath.length - 1];
+            const dist = Math.hypot(coords.x - lastPt.x, coords.y - lastPt.y);
+            if (dist > 6) {
+                currentPath.push(coords);
+            }
+
+            hoverDot = dots.find(dot => Math.hypot(coords.x - dot.x, coords.y - dot.y) < 25) || null;
+            
+            const val = checkPathValidity(currentPath, startDot.id, hoverDot ? hoverDot.id : null);
+            isPathValidNow = val.valid;
+            currentValidationMessage = val.msg;
+            document.getElementById('canvas-feedback').innerText = currentValidationMessage;
+
+            drawGame();
+        }
+
+        function handlePointerEnd(e) {
+            if (!isDrawing || gameEnded) return;
+            e.preventDefault();
+            
+            const coords = getCanvasCoords(e);
+            const targetDot = dots.find(dot => Math.hypot(coords.x - dot.x, coords.y - dot.y) < 25);
+
+            if (targetDot && isPathValidNow) {
+                currentPath[currentPath.length - 1] = { x: targetDot.x, y: targetDot.y };
+
+                const smoothedPath = smoothPoints(currentPath, 5);
+
+                const midIdx = Math.floor(smoothedPath.length / 2);
+                const midPt = smoothedPath[midIdx];
+                
+                const newDotId = Math.max(...dots.map(d => d.id), 0) + 1;
+                
+                const newSproutDot = {
+                    id: newDotId,
+                    x: midPt.x,
+                    y: midPt.y,
+                    degree: 2 
+                };
+                
+                dots.push(newSproutDot);
+
+                startDot.degree += 1;
+                targetDot.degree += 1;
+
+                const lineId1 = Math.max(...lines.map(l => l.id), 0) + 1;
+                const lineId2 = lineId1 + 1;
+
+                lines.push({
+                    id: lineId1,
+                    startDotId: startDot.id,
+                    endDotId: newDotId,
+                    points: smoothedPath.slice(0, midIdx + 1),
+                    player: currentPlayerTurn
+                });
+
+                lines.push({
+                    id: lineId2,
+                    startDotId: newDotId,
+                    endDotId: targetDot.id,
+                    points: smoothedPath.slice(midIdx),
+                    player: currentPlayerTurn
+                });
+
+                sfx.playSprout();
+
+                if (!checkAnyMovesLeft()) {
+                    declareWinner(currentPlayerTurn);
+                } else {
+                    currentPlayerTurn = currentPlayerTurn === 1 ? 2 : 1;
+                    updateTurnDisplay();
+                    document.getElementById('canvas-feedback').innerText = `Turn finished! Player ${currentPlayerTurn === 1 ? '1' : '2'} Go!`;
+                }
+            } else {
+                moveHistory.pop(); 
+                sfx.playError();
+                document.getElementById('canvas-feedback').innerText = "Illegal Move: " + (currentValidationMessage || "Line must touch active dot.");
+            }
+
+            isDrawing = false;
+            currentPath = [];
+            startDot = null;
+            hoverDot = null;
+            drawGame();
+        }
+
+        // Attach event setups
+        canvas.addEventListener('mousedown', handlePointerStart);
+        canvas.addEventListener('mousemove', handlePointerMove);
+        window.addEventListener('mouseup', handlePointerEnd);
+
+        canvas.addEventListener('touchstart', handlePointerStart);
+        canvas.addEventListener('touchmove', handlePointerMove);
+        window.addEventListener('touchend', handlePointerEnd);
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.add('hidden');
+                tab.classList.remove('block');
+            });
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('bg-white', 'text-emerald-800', 'shadow-sm');
+                btn.classList.add('text-teal-100', 'hover:bg-white/10');
+            });
+
+            document.getElementById(tabId).classList.remove('hidden');
+            document.getElementById(tabId).classList.add('block');
+            
+            const activeBtn = document.getElementById('btn-' + tabId);
+            activeBtn.classList.add('bg-white', 'text-emerald-800', 'shadow-sm');
+            activeBtn.classList.remove('text-teal-100', 'hover:bg-white/10');
+
+            if (tabId === 'game-tab') {
+                setTimeout(resizeCanvas, 100);
+            } else if (tabId === 'data-tab') {
+                updateGraph();
+            }
+        }
+
+        // Real-time cell verification
+        function validateCell(type, index, correctAnswer) {
+            const valInput = document.getElementById(`t-${type}-${index}`);
+            const checkIcon = document.getElementById(`check-${type}-${index}`);
+            const studentVal = parseInt(valInput.value);
+
+            if (studentVal === correctAnswer) {
+                checkIcon.classList.remove('hidden');
+                valInput.classList.add('border-emerald-500', 'bg-emerald-50/50', 'text-emerald-800');
+                valInput.classList.remove('border-red-400', 'bg-red-50/30');
+            } else if (!isNaN(studentVal)) {
+                checkIcon.classList.add('hidden');
+                valInput.classList.add('border-red-400', 'bg-red-50/30');
+                valInput.classList.remove('border-emerald-500', 'bg-emerald-50/50');
+            } else {
+                checkIcon.classList.add('hidden');
+                valInput.classList.remove('border-emerald-500', 'border-red-400', 'bg-emerald-50/50', 'bg-red-50/30');
+            }
+
+            saveData();
+            updateGraph();
+        }
+
+        // Local storage saving
+        function saveData() {
+            const data = {
+                studentName: document.getElementById('student-name-input').value,
+                studentClass: document.getElementById('student-class-input').value,
+                sm: [
+                    document.getElementById('t-sm-1').value,
+                    document.getElementById('t-sm-2').value,
+                    document.getElementById('t-sm-3').value,
+                    document.getElementById('t-sm-4').value,
+                    document.getElementById('t-sm-5').value
+                ],
+                mw: [
+                    document.getElementById('t-mw-1').value,
+                    document.getElementById('t-mw-2').value,
+                    document.getElementById('t-mw-3').value,
+                    document.getElementById('t-mw-4').value,
+                    document.getElementById('t-mw-5').value
+                ],
+                wp: [
+                    document.getElementById('t-wp-1').value,
+                    document.getElementById('t-wp-2').value,
+                    document.getElementById('t-wp-3').value,
+                    document.getElementById('t-wp-4').value,
+                    document.getElementById('t-wp-5').value
+                ],
+                worksheet: {
+                    mw_shape: document.getElementById('q-mw-shape').value,
+                    mw_rec: document.getElementById('q-mw-recursive').value,
+                    mw_exp: document.getElementById('q-mw-explicit').value,
+                    mw_10: document.getElementById('q-mw-10dots').value,
+                    sm_shape: document.getElementById('q-sm-shape').value,
+                    sm_rec: document.getElementById('q-sm-recursive').value,
+                    sm_exp: document.getElementById('q-sm-explicit').value,
+                    sm_10: document.getElementById('q-sm-10dots').value
+                }
+            };
+            localStorage.setItem('sprouts_save_data', JSON.stringify(data));
+        }
+
+        function loadData() {
+            const raw = localStorage.getItem('sprouts_save_data');
+            if (!raw) return;
+            const data = JSON.parse(raw);
+            
+            // Restore student profiles
+            if (data.studentName) document.getElementById('student-name-input').value = data.studentName;
+            if (data.studentClass) document.getElementById('student-class-input').value = data.studentClass;
+
+            // Restore table entries
+            for (let i = 1; i <= 5; i++) {
+                if (data.sm) document.getElementById(`t-sm-${i}`).value = data.sm[i-1];
+                if (data.mw) document.getElementById(`t-mw-${i}`).value = data.mw[i-1];
+                if (data.wp) document.getElementById(`t-wp-${i}`).value = data.wp[i-1];
+            }
+
+            // Restore worksheet inputs
+            if (data.worksheet) {
+                document.getElementById('q-mw-shape').value = data.worksheet.mw_shape || "";
+                document.getElementById('q-mw-recursive').value = data.worksheet.mw_rec || "";
+                document.getElementById('q-mw-explicit').value = data.worksheet.mw_exp || "";
+                document.getElementById('q-mw-10dots').value = data.worksheet.mw_10 || "";
+                document.getElementById('q-sm-shape').value = data.worksheet.sm_shape || "";
+                document.getElementById('q-sm-recursive').value = data.worksheet.sm_rec || "";
+                document.getElementById('q-sm-explicit').value = data.worksheet.sm_exp || "";
+                document.getElementById('q-sm-10dots').value = data.worksheet.sm_10 || "";
+            }
+
+            const ansSM = [1, 3, 6, 10, 15];
+            const ansMW = [2, 5, 8, 11, 14];
+            for (let i = 1; i <= 5; i++) {
+                validateCell('sm', i, ansSM[i-1]);
+                validateCell('mw', i, ansMW[i-1]);
+            }
+        }
+
+        function updateGraph() {
+            // Formula Toggle Check
+            const formulasVisible = document.getElementById('toggle-theoretical-lines').checked;
+            document.getElementById('formula-sm-line').setAttribute('stroke-opacity', formulasVisible ? '1' : '0');
+            document.getElementById('formula-mw-line').setAttribute('stroke-opacity', formulasVisible ? '1' : '0');
+
+            // Set descriptive names based on formula toggle visibility
+            document.getElementById('legend-sm-formula-text').innerText = formulasVisible ? "Triangular: n(n+1)/2" : "Experimental Data";
+            document.getElementById('legend-mw-formula-text').innerText = formulasVisible ? "Linear: 3n - 1" : "Experimental Data";
+
+            const xPoints = [118.3, 186.6, 255.0, 323.3, 391.6];
+            const yZero = 300;
+            const yScale = 14; 
+
+            let smPath = "";
+            let mwPath = "";
+            const pointsGroup = document.getElementById('plotted-points-group');
+            pointsGroup.innerHTML = ""; 
+
+            for (let i = 1; i <= 5; i++) {
+                const smVal = parseInt(document.getElementById(`t-sm-${i}`).value);
+                const mwVal = parseInt(document.getElementById(`t-mw-${i}`).value);
+
+                // Plot starting moves
+                if (!isNaN(smVal)) {
+                    const cx = xPoints[i-1];
+                    const cy = yZero - (smVal * yScale);
+                    if (smPath === "") smPath += `M ${cx} ${cy}`;
+                    else smPath += ` L ${cx} ${cy}`;
+
+                    pointsGroup.innerHTML += `
+                        <circle cx="${cx}" cy="${cy}" r="5" fill="#4f46e5" stroke="#ffffff" stroke-width="1.5" />
+                        <text x="${cx}" y="${cy - 8}" font-size="9" font-weight="extrabold" fill="#4f46e5" text-anchor="middle">${smVal}</text>
+                    `;
+                }
+
+                // Plot maximum moves
+                if (!isNaN(mwVal)) {
+                    const cx = xPoints[i-1];
+                    const cy = yZero - (mwVal * yScale);
+                    if (mwPath === "") mwPath += `M ${cx} ${cy}`;
+                    else mwPath += ` L ${cx} ${cy}`;
+
+                    pointsGroup.innerHTML += `
+                        <circle cx="${cx}" cy="${cy}" r="5" fill="#f97316" stroke="#ffffff" stroke-width="1.5" />
+                        <text x="${cx}" y="${cy - 8}" font-size="9" font-weight="extrabold" fill="#ea580c" text-anchor="middle">${mwVal}</text>
+                    `;
+                }
+            }
+
+            document.getElementById('student-sm-line').setAttribute('d', smPath);
+            document.getElementById('student-mw-line').setAttribute('d', mwPath);
+        }
+
+        // Connect changes to save events
+        document.querySelectorAll('.worksheet-input').forEach(elem => {
+            elem.addEventListener('input', saveData);
+        });
+        document.getElementById('toggle-theoretical-lines').addEventListener('change', updateGraph);
+
+        // Harvest, format, and generate the physical or print PDF report beautifully
+        function exportLabReport() {
+            // Populate dates
+            const now = new Date();
+            document.getElementById('print-date').innerText = now.toLocaleDateString('en-US', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+
+            // Populate Student Identity details
+            const sName = document.getElementById('student-name-input').value.trim();
+            const sClass = document.getElementById('student-class-input').value.trim();
+            document.getElementById('print-student-name').innerText = sName || "Anonymous Mathematician";
+            document.getElementById('print-student-class').innerText = sClass || "General Mathematics Period";
+
+            // Populate Recorded Table cells
+            for (let i = 1; i <= 5; i++) {
+                const sm = document.getElementById(`t-sm-${i}`).value;
+                const mw = document.getElementById(`t-mw-${i}`).value;
+                const wpVal = document.getElementById(`t-wp-${i}`).value;
+                
+                let wpText = "--";
+                if (wpVal === "p1") wpText = "Player 1 (Orange)";
+                if (wpVal === "p2") wpText = "Player 2 (Blue)";
+
+                document.getElementById(`print-sm-${i}`).innerText = sm || "Empty";
+                document.getElementById(`print-mw-${i}`).innerText = mw || "Empty";
+                document.getElementById(`print-wp-${i}`).innerText = wpText;
+            }
+
+            // Copy and Clone current live SVG graph into printable section
+            const svgOrig = document.getElementById('sprouts-svg-graph');
+            const svgClone = svgOrig.cloneNode(true);
+            svgClone.setAttribute('width', '100%');
+            svgClone.removeAttribute('max-w');
+            
+            // Force cloned formulas lines to remain fully visible during print exports regardless of screen toggle!
+            const fSM = svgClone.getElementById('formula-sm-line');
+            const fMW = svgClone.getElementById('formula-mw-line');
+            if (fSM) fSM.setAttribute('stroke-opacity', '1');
+            if (fMW) fMW.setAttribute('stroke-opacity', '1');
+
+            const graphContainer = document.getElementById('print-graph-container');
+            graphContainer.innerHTML = "";
+            graphContainer.appendChild(svgClone);
+
+            // Populate Analytical Notebook responses (Format empty fields into neat placeholders)
+            const getVal = (id) => document.getElementById(id).value.trim() || "No response documented yet.";
+            
+            document.getElementById('print-q-mw-shape').innerText = getVal('q-mw-shape');
+            document.getElementById('print-q-mw-recursive').innerText = getVal('q-mw-recursive');
+            document.getElementById('print-q-mw-explicit').innerText = getVal('q-mw-explicit');
+            document.getElementById('print-q-mw-10dots').innerText = getVal('q-mw-10dots');
+
+            document.getElementById('print-q-sm-shape').innerText = getVal('q-sm-shape');
+            document.getElementById('print-q-sm-recursive').innerText = getVal('q-sm-recursive');
+            document.getElementById('print-q-sm-explicit').innerText = getVal('q-sm-explicit');
+            document.getElementById('print-q-sm-10dots').innerText = getVal('q-sm-10dots');
+
+            // Trigger print window action natively
+            window.print();
+        }
+
+        // Setup everything on page load
+        window.onload = function () {
+            resizeCanvas();
+            loadData();
+            resetGame();
+        };
+    </script>
+</body>
+</html>
